@@ -7,9 +7,9 @@ REPO = "https://github.com/linrally/adaptive-kv-cache-transfer"
 DIR = "/data/repo"
 
 image = (
-    modal.Image.debian_slim(python_version="3.12")
+    modal.Image.debian_slim(python_version="3.13")
     .apt_install("git")
-    .pip_install("uv")
+    .pip_install("uv", force_build=True)
 )
 
 app = modal.App("adakv", image=image)
