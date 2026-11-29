@@ -1,0 +1,3 @@
+[submodule "vllm-cross-model-kv"]
+	path = vllm-cross-model-kv
+	url = git@github.com:alesha-pro/vllm-cross-model-kv.git
