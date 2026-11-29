@@ -5,11 +5,18 @@ import modal
 
 REPO = "https://github.com/linrally/adaptive-kv-cache-transfer"
 DIR = "/data/repo"
+VENV = "/opt/venv"
 
 image = (
     modal.Image.debian_slim(python_version="3.13")
     .apt_install("git")
-    .pip_install("uv", force_build=True)
+    .pip_install("uv")
+    .env({"UV_PROJECT_ENVIRONMENT": VENV})
+    .add_local_file("pyproject.toml", "/build/pyproject.toml", copy=True)
+    .add_local_file("uv.lock", "/build/uv.lock", copy=True)
+    .run_commands(
+        "cd /build && uv sync --frozen --no-install-project"
+    )
 )
 
 app = modal.App("adakv", image=image)
@@ -36,21 +43,25 @@ def run_jupyter():
         subprocess.run(["git", "clone", REPO, DIR], check=True)
 
     os.chdir(DIR)
-    subprocess.run(["uv", "sync"], check=True)
 
     token = secrets.token_urlsafe(32)
 
     with modal.forward(8888) as tunnel:
-        print(f"{tunnel.url}/?token={token}")
+        print(f"{tunnel.url}/?token={token}", flush=True)
 
         try:
             subprocess.run([
-                "uv", "run", "jupyter", "notebook",
+                f"{VENV}/bin/jupyter", "notebook",
                 "--no-browser",
                 "--allow-root",
                 "--ip=0.0.0.0",
                 "--port=8888",
+                "--ServerApp.port_retries=0",
                 "--ServerApp.allow_remote_access=True",
-            ], env={**os.environ, "JUPYTER_TOKEN": token}, check=True)
+            ], env={
+                **os.environ,
+                "JUPYTER_TOKEN": token,
+                "PATH": f"{VENV}/bin:{os.environ['PATH']}",
+            }, check=True)
         finally:
             volume.commit()

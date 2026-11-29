@@ -20,3 +20,5 @@ Need to create a `.env` file with a fine-grained PAT with repo permissions to re
 uv run modal run modal_server.py
 ```
 
+## Running TPU
+<https://ece661-26fa-tpu.github.io/#/docs>
