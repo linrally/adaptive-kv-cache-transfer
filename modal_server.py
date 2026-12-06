@@ -21,6 +21,10 @@ image = (
 
 app = modal.App("adakv", image=image)
 
+coqa_volume = modal.Volume.from_name(
+    "coqa-shared-data", create_if_missing=True, version=2,
+)
+
 volume = modal.Volume.from_name(
     "ece661-adakv", create_if_missing=True
 )
@@ -28,7 +32,7 @@ volume = modal.Volume.from_name(
 
 @app.function(
     gpu="T4",
-    volumes={"/data": volume},
+    volumes={"/data": volume, "/coqa-data": coqa_volume,},
     secrets=[modal.Secret.from_dotenv()],
     timeout=10800,
 )
