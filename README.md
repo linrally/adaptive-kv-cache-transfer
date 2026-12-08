@@ -8,7 +8,7 @@ Install deps
 uv sync
 ```
 
-Launch on T4 GPU using Modal
+Launch on L4 GPU using Modal
 ```
 uv run modal setup
 ```

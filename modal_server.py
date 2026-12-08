@@ -30,8 +30,10 @@ volume = modal.Volume.from_name(
 )
 
 
+# L4: fits the top-k fit's float64 statistics (~9 GB) and matches the GPU
+# experiment 3 was timed on, so latency numbers are comparable.
 @app.function(
-    gpu="T4",
+    gpu="L4",
     volumes={"/data": volume, "/coqa-data": coqa_volume,},
     secrets=[modal.Secret.from_dotenv()],
     timeout=10800,
